@@ -1,0 +1,240 @@
+name: sentraguard
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sentraguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentraguard}
+      POSTGRES_USER: ${POSTGRES_USER:-sentraguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_password}
+    ports:
+      - "127.0.0.1:${SENTRAGUARD_POSTGRES_PORT:-5443}:5432"  # localhost only — not user-facing
+    volumes:
+      - sentraguard_postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentraguard} -d ${POSTGRES_DB:-sentraguard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - sentraguard-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: sentraguard-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:${SENTRAGUARD_REDIS_PORT:-6390}:6379"  # localhost only — not user-facing
+    volumes:
+      - sentraguard_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sentraguard-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: sentraguard-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-sentraguard_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio_password}
+    ports:
+      - "0.0.0.0:${SENTRAGUARD_MINIO_API_PORT:-9100}:9000"
+      - "0.0.0.0:${SENTRAGUARD_MINIO_CONSOLE_PORT:-9101}:9001"
+    volumes:
+      - sentraguard_minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - sentraguard-net
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: sentraguard-minio-init
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set sentra http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD};
+      mc mb --ignore-existing sentra/sentraguard-datasets;
+      mc mb --ignore-existing sentra/sentraguard-models;
+      mc mb --ignore-existing sentra/sentraguard-reports;
+      exit 0;
+      "
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-sentraguard_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio_password}
+    networks:
+      - sentraguard-net
+
+  mlflow:
+    build:
+      context: ./mlflow
+      dockerfile: Dockerfile
+    image: sentraguard-mlflow
+    container_name: sentraguard-mlflow
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-sentraguard_minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-change_me_minio_password}
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/sentraguard_mlflow
+      --default-artifact-root s3://sentraguard-models/mlflow
+    ports:
+      - "0.0.0.0:${SENTRAGUARD_MLFLOW_PORT:-5001}:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - sentraguard-net
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: sentraguard-api
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      S3_ENDPOINT_URL: http://minio:9000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001,http://localhost:8020}
+    ports:
+      - "0.0.0.0:${SENTRAGUARD_API_PORT:-8020}:8000"
+    volumes:
+      - ../apps/api:/app
+      - ../apps/ml:/ml
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - sentraguard-net
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: sentraguard-celery-worker
+    restart: unless-stopped
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      S3_ENDPOINT_URL: http://minio:9000
+    volumes:
+      - ../apps/api:/app
+      - ../apps/ml:/ml
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    networks:
+      - sentraguard-net
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: sentraguard-celery-beat
+    restart: unless-stopped
+    command: celery -A app.worker.celery_app beat --loglevel=info
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-sentraguard}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-sentraguard}
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    volumes:
+      - ../apps/api:/app
+    depends_on:
+      celery-worker:
+        condition: service_started
+    networks:
+      - sentraguard-net
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: development
+    container_name: sentraguard-web
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "0.0.0.0:${SENTRAGUARD_WEB_PORT:-3001}:3000"
+    volumes:
+      - ../apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - sentraguard-net
+
+networks:
+  sentraguard-net:
+    name: sentraguard-net
+    driver: bridge
+
+volumes:
+  sentraguard_postgres_data:
+    name: sentraguard_postgres_data
+  sentraguard_redis_data:
+    name: sentraguard_redis_data
+  sentraguard_minio_data:
+    name: sentraguard_minio_data

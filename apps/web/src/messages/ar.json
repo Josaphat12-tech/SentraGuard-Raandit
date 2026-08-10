@@ -1,0 +1,135 @@
+{
+  "common": {
+    "signIn": "تسجيل الدخول",
+    "signOut": "تسجيل الخروج",
+    "backHome": "← العودة للرئيسية",
+    "live": "مباشر",
+    "monitoring": "المراقبة نشطة — جميع الفروع محمية",
+    "safetyScore": "درجة الأمان",
+    "language": "اللغة",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "landing": {
+    "heroTitle": "أوقف الاحتيال قبل وصوله إلى بريدك",
+    "heroSubtitle": "مبني لـ {company} في {location}، مصمم لحماية أي مؤسسة صغيرة ومتوسطة تواجه احتيال البريد المستهدف.",
+    "startTrial": "ابدأ التجربة المجانية",
+    "seeHow": "كيف يعمل",
+    "fraudRate": "معدل كشف الاحتيال",
+    "staffSurveyed": "موظفون تم استطلاعهم",
+    "branchesProtected": "فروع محمية",
+    "threatTitle": "التهديد حقيقي — ومستهدف",
+    "threatSubtitle": "يواجه موظفو Raandit رسائل احتيال مستهدفة تقلد موافقات القروض وأسماء العملاء والمصطلحات الداخلية. القوائم السوداء الثابتة لا تواكب ذلك.",
+    "howItWorks": "اكتشف ← اشرح ← عزل ← تعلّم",
+    "constraintsTitle": "مبني لقيود العالم الحقيقي",
+    "ctaTitle": "احمِ {company} اليوم",
+    "ctaSubtitle": "انضم إلى النشر الرئيسي في جuba، جنوب السودان.",
+    "getStarted": "ابدأ الآن",
+    "requestDemo": "اطلب عرضاً"
+  },
+  "auth": {
+    "signInTitle": "تسجيل الدخول",
+    "signInSubtitle": "الوصول إلى لوحة أمان {company}",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signingIn": "جاري الدخول...",
+    "invalidCredentials": "بريد أو كلمة مرور غير صحيحة",
+    "demoHint": "تجريبي: admin@raanditenterprise.ss / Admin@2026!",
+    "tagline": "المرصد عند الغسق"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "emails": "البريد",
+    "quarantine": "الحجر",
+    "mlops": "استوديو MLOps",
+    "training": "التدريب",
+    "rollout": "النشر",
+    "admin": "الإدارة",
+    "impact": "الأثر",
+    "integrations": "التكاملات",
+    "more": "المزيد"
+  },
+  "mlops": {
+    "title": "استوديو MLOps",
+    "subtitle": "مجموعة بيانات ← EDA ← تنظيف ← تدريب ← تقييم ← نشر",
+    "steps": {
+      "dataset": "مجموعة البيانات",
+      "eda": "EDA",
+      "clean": "تنظيف",
+      "train": "تدريب",
+      "evaluate": "تقييم",
+      "deploy": "نشر"
+    },
+    "dataset": {
+      "catalog": "فهرس مجموعات البيانات",
+      "upload": "رفع إصدار",
+      "empty": "لا توجد مجموعات بيانات بعد.",
+      "versions": "الإصدارات",
+      "acceptedFormats": "الصيغ المقبولة: CSV، EML، MBOX، DOCX",
+      "uploadFailed": "فشل الرفع. تحقق من صيغة الملف وحاول مرة أخرى."
+    },
+    "eda": {
+      "classBalance": "توازن الفئات",
+      "missingValues": "القيم المفقودة",
+      "textStats": "إحصائيات النص",
+      "headerAnomalies": "شذوذ الرأس"
+    },
+    "clean": {
+      "title": "خط أنابيب تنظيف البيانات",
+      "description": "معالجة مسبقة آلية قبل التدريب.",
+      "normalizeSender": "توحيد نطاقات المرسل وأسماء العرض",
+      "stripHtml": "إزالة HTML والبكسلات التتبعية",
+      "deduplicate": "إزالة التكرار حسب message-id وتجزئة المحتوى",
+      "ready": "جاهز: {rows} صف بعد التنظيف"
+    },
+    "train": {
+      "configure": "إعداد التدريب",
+      "modelType": "نوع النموذج",
+      "preset": "إعدادات مسبقة",
+      "start": "بدء تشغيل التدريب",
+      "starting": "جاري البدء...",
+      "progress": "تقدم التدريب",
+      "history": "سجل التشغيلات"
+    },
+    "evaluate": {
+      "confusionMatrix": "مصفوفة الالتباس",
+      "roc": "منحنى ROC",
+      "pr": "منحنى الدقة-الاسترجاع",
+      "shap": "أهمية الميزات (SHAP)",
+      "learningCurve": "منحنيات التعلم",
+      "compareRun": "تراكب تشغيل مقارن",
+      "modelCompare": "مقارنة النماذج"
+    },
+    "deploy": {
+      "registry": "خط أنابيب سجل النماذج",
+      "reportCard": "بطاقة تقرير النموذج",
+      "promote": "ترقية للإنتاج",
+      "rollback": "تراجع",
+      "drift": "كشف الانحراف",
+      "driftAlert": "تنبيه",
+      "driftOk": "مستقر"
+    }
+  },
+  "integrations": {
+    "title": "تكاملات البريد",
+    "subtitle": "اربط Outlook عبر Microsoft Graph لاستيراد رسائل صندوق البريد.",
+    "graphStatus": "حالة Microsoft Graph",
+    "configured": "مهيأ",
+    "notConfigured": "غير مهيأ",
+    "connectOutlook": "ربط Outlook",
+    "syncNow": "مزامنة الآن",
+    "lastSync": "آخر مزامنة",
+    "syncStatus": "حالة المزامنة",
+    "connectedAs": "متصل كـ",
+    "noSources": "لا توجد تكاملات بعد.",
+    "createSource": "إضافة تكامل Outlook",
+    "remove": "إزالة",
+    "envHint": "عيّن MS_GRAPH_TENANT_ID و MS_GRAPH_CLIENT_ID و MS_GRAPH_CLIENT_SECRET في بيئة API."
+  },
+  "footer": {
+    "deployment": "النشر",
+    "credits": "الاعتمادات",
+    "developedBy": "تطوير",
+    "rights": "جميع الحقوق محفوظة."
+  }
+}

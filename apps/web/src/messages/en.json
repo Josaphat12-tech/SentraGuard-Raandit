@@ -1,0 +1,135 @@
+{
+  "common": {
+    "signIn": "Sign In",
+    "signOut": "Sign out",
+    "backHome": "← Back to home",
+    "live": "Live",
+    "monitoring": "Monitoring active — all branches protected",
+    "safetyScore": "Safety Score",
+    "language": "Language",
+    "english": "English",
+    "arabic": "Arabic"
+  },
+  "landing": {
+    "heroTitle": "Stop fraud before it reaches your inbox",
+    "heroSubtitle": "Built for {company} in {location}, architected to protect any SME facing targeted email fraud.",
+    "startTrial": "Start Free Trial",
+    "seeHow": "See How It Works",
+    "fraudRate": "Fraud detection rate",
+    "staffSurveyed": "Staff surveyed",
+    "branchesProtected": "Branches protected",
+    "threatTitle": "The threat is real — and targeted",
+    "threatSubtitle": "Raandit staff face spear-fraud emails mimicking loan approvals, client names, and internal jargon. Static blacklists cannot keep up.",
+    "howItWorks": "Detect → Explain → Quarantine → Learn",
+    "constraintsTitle": "Built for real-world constraints",
+    "ctaTitle": "Protect {company} today",
+    "ctaSubtitle": "Join the flagship deployment in Juba, South Sudan.",
+    "getStarted": "Get Started",
+    "requestDemo": "Request a Demo"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInSubtitle": "Access your {company} security dashboard",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "demoHint": "Demo: admin@raanditenterprise.ss / Admin@2026!",
+    "tagline": "The watchpost at dusk"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "emails": "Emails",
+    "quarantine": "Quarantine",
+    "mlops": "MLOps Studio",
+    "training": "Training",
+    "rollout": "Rollout",
+    "admin": "Admin",
+    "impact": "Impact",
+    "integrations": "Integrations",
+    "more": "More"
+  },
+  "mlops": {
+    "title": "MLOps Studio",
+    "subtitle": "Dataset → EDA → Clean → Train → Evaluate → Deploy",
+    "steps": {
+      "dataset": "Dataset",
+      "eda": "EDA",
+      "clean": "Clean",
+      "train": "Train",
+      "evaluate": "Evaluate",
+      "deploy": "Deploy"
+    },
+    "dataset": {
+      "catalog": "Dataset Catalog",
+      "upload": "Upload Version",
+      "empty": "No datasets yet.",
+      "versions": "Versions",
+      "acceptedFormats": "Accepted formats: CSV, EML, MBOX, DOCX",
+      "uploadFailed": "Upload failed. Check the file format and try again."
+    },
+    "eda": {
+      "classBalance": "Class Balance",
+      "missingValues": "Missing Values",
+      "textStats": "Text Statistics",
+      "headerAnomalies": "Header Anomalies"
+    },
+    "clean": {
+      "title": "Data Cleaning Pipeline",
+      "description": "Automated preprocessing applied before training.",
+      "normalizeSender": "Normalize sender domains and display names",
+      "stripHtml": "Strip HTML boilerplate and tracking pixels",
+      "deduplicate": "Deduplicate by message-id and content hash",
+      "ready": "Ready: {rows} rows after cleaning"
+    },
+    "train": {
+      "configure": "Training Configuration",
+      "modelType": "Model type",
+      "preset": "Hyperparameter preset",
+      "start": "Start Training Run",
+      "starting": "Starting...",
+      "progress": "Training Progress",
+      "history": "Run History"
+    },
+    "evaluate": {
+      "confusionMatrix": "Confusion Matrix",
+      "roc": "ROC Curve",
+      "pr": "Precision-Recall Curve",
+      "shap": "Feature Importance (SHAP)",
+      "learningCurve": "Learning Curves",
+      "compareRun": "Overlay comparison run",
+      "modelCompare": "Model Comparison"
+    },
+    "deploy": {
+      "registry": "Model Registry Pipeline",
+      "reportCard": "Model Report Card",
+      "promote": "Promote to Production",
+      "rollback": "Rollback",
+      "drift": "Drift Detection",
+      "driftAlert": "Alert",
+      "driftOk": "Stable"
+    }
+  },
+  "integrations": {
+    "title": "Email Integrations",
+    "subtitle": "Connect Outlook via Microsoft Graph to ingest mailbox messages.",
+    "graphStatus": "Microsoft Graph Status",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "connectOutlook": "Connect Outlook",
+    "syncNow": "Sync Now",
+    "lastSync": "Last sync",
+    "syncStatus": "Sync status",
+    "connectedAs": "Connected as",
+    "noSources": "No integrations configured yet.",
+    "createSource": "Add Outlook Integration",
+    "remove": "Remove",
+    "envHint": "Set MS_GRAPH_TENANT_ID, MS_GRAPH_CLIENT_ID, and MS_GRAPH_CLIENT_SECRET in the API environment."
+  },
+  "footer": {
+    "deployment": "Deployment",
+    "credits": "Credits",
+    "developedBy": "Developed by",
+    "rights": "All rights reserved."
+  }
+}

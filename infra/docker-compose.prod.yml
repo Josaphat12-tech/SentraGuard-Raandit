@@ -1,0 +1,36 @@
+# Production-oriented overrides — use with: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  api:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+    volumes: []
+
+  celery-worker:
+    volumes:
+      - ../apps/ml:/ml
+
+  celery-beat:
+    volumes: []
+
+  web:
+    build:
+      target: production
+    volumes: []
+    environment:
+      NODE_ENV: production
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: sentraguard-nginx
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:${SENTRAGUARD_NGINX_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    networks:
+      - sentraguard-net
